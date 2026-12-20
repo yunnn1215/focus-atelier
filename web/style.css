@@ -222,3 +222,36 @@ form button {
     flex-direction: column;
   }
 }
+
+#progression {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 4% 20px;
+}
+#progression label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  text-align: center;
+  min-width: 0;
+}
+#progression select {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 2px;
+  color: var(--gold);
+  text-align: center;
+}
+#solo {
+  width: 100%;
+  margin: 24px 0 8px;
+}
+#solo[aria-pressed="true"] {
+  background: var(--gold);
+  color: #292638;
+}
+@media (max-width: 420px) {
+  #progression { padding-inline: 8px; gap: 4px; }
+  #progression select { font-size: 12px; }
+}

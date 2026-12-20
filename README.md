@@ -19,6 +19,12 @@ python3 -m venv .venv
 3. 輸入「鼓聲少一點，雨聲大一點」按「局部調整」。本機模式請用逗號分隔不同指令。可直接拉動音量、鼓密度，調到零即可靜音。
 4. 開始 25 分鐘專注，可暫停、重設或切換為 5 分鐘休息。收藏會覆寫本瀏覽器唯一一份設定，重新載入後仍須手動播放。
 
+## 和弦與環境聲
+
+在插畫下方逐小節選 Cmaj7、Am7、Dm7、G7、Fmaj7 或 Em7。播放時會在下次排程該小節時套用，按「收藏設定」可保存。切換情境或重新生成會換掉手動設定。按「純音樂」可同時淡出三個環境聲部，再按一次恢復。瀏覽器會記住開關。
+
+Windows 已安裝舊版時，只需將更新包的 web 資料夾合併至含 main.py 的專案目錄，取代同名檔案後按 Ctrl + F5。若服務已停止，在該目錄的 Anaconda Prompt 執行 `.venv\Scripts\python.exe -m uvicorn main:app --port 3000`。
+
 ## AI 與隱私
 
 預設不傳送內容給第三方。若要實測 Groq，於後端主機的秘密設定提供 GROQ_API_KEY，選用 GROQ_MODEL 覆寫預設 llama-3.3-70b-versatile。請先確認帳號可用模型與用量。參見 [.env.example](.env.example)，本機可透過 Docker 的 --env-file .env 載入，直接啟動 Uvicorn 時需先匯出變數。勿提交金鑰。重啟後選 Groq AI，提示文字與局部修改所需的設定會交給 Groq。失敗時保留目前畫面，可再按原按鈕或切回 Demo。

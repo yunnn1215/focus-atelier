@@ -7,6 +7,34 @@ let room,
   playing = false,
   busy = false;
 const say = (text) => ($("message").textContent = text);
+const bars = Array.from({ length: 4 }, (_, i) => {
+  const label = document.createElement("label");
+  label.textContent = `第 ${i + 1} 小節`;
+  const select = document.createElement("select");
+  for (const chord of Object.keys(chords)) select.add(new Option(chord, chord));
+  select.onchange = () => {
+    room.chords[i] = select.value;
+    player.set(room);
+    say(playing ? "輪到這個小節時換和弦。" : "和弦已更新，按 ▶ 試聽。");
+  };
+  label.append(select);
+  $("progression").append(label);
+  return select;
+});
+function solo(on) {
+  player.muteAmbience(on);
+  $("solo").setAttribute("aria-pressed", String(on));
+  $("solo").textContent = on ? "純音樂 · 開" : "純音樂 · 關";
+}
+$("solo").onclick = () => {
+  solo(!player.muted);
+  try {
+    localStorage.setItem("atelierMusicOnly", String(player.muted));
+  } catch { /* Keep the preference for this session. */ }
+};
+try {
+  solo(localStorage.getItem("atelierMusicOnly") === "true");
+} catch { solo(false); }
 const labels = ["鋼琴", "低音", "鼓聲", "雨聲", "風聲", "杯聲", "鼓密度"];
 for (const [i, key] of [...tracks, "density"].entries()) {
   $("mix").insertAdjacentHTML(
@@ -28,7 +56,8 @@ function render() {
     " · " +
     room.name;
   $("notes").textContent =
-    room.bpm + " BPM · C 大調 · " + room.chords.join(" ");
+    room.bpm + " BPM · C 大調";
+  bars.forEach((select, i) => { select.value = room.chords[i]; });
   for (const key of [...tracks, "density", "master"]) {
     $(key).value = Math.round(room[key] * 100);
     if (key !== "master") $(key).nextElementSibling.value = $(key).value;

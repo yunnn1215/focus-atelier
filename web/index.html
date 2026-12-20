@@ -20,6 +20,7 @@
           >主音量<input id="master" type="range" min="0" max="100"
         /></label>
       </div>
+      <div id="progression" role="group" aria-label="四小節和弦"></div>
     </section>
     <section class="timer">
       <div class="row">
@@ -37,7 +38,8 @@
         <small id="state">待播放</small>
       </div>
       <div id="mix"></div>
-      <small style="margin-top: 20px">雨、風與咖啡廳杯聲皆為合成音效</small>
+      <button id="solo" aria-pressed="false">純音樂 · 關</button>
+      <small>開啟後暫停雨、風與杯聲，保留混音設定。</small>
     </section>
     <section class="prompt">
       <div class="row">

@@ -10,6 +10,11 @@ export const chords = {
 export const tracks = ["piano", "bass", "drums", "rain", "wind", "cafe"];
 const hz = (n) => 440 * 2 ** ((n - 69) / 12);
 export class Player {
+  muteAmbience(on) {
+    this.muted = on;
+    if (this.bus)
+      this.bus.ambience.gain.setTargetAtTime(on ? 0 : 1, this.ctx.currentTime, 0.025);
+  }
   set(config) {
     this.config = config;
     if (this.bus)
@@ -36,40 +41,47 @@ export class Player {
     limiter.threshold.value = -12;
     limiter.ratio.value = 15;
     limiter.connect(c.destination);
-    for (const key of ["master", ...tracks]) {
+    for (const key of ["master", "ambience", ...tracks]) {
       const g = (bus[key] = c.createGain());
-      g.gain.value = this.config[key];
-      g.connect(key === "master" ? limiter : bus.master);
+      g.gain.value = key === "ambience" ? Number(!this.muted) : this.config[key];
+      if (key === "master") g.connect(limiter);
+      else if (["rain", "wind", "cafe"].includes(key)) g.connect(bus.ambience);
+      else g.connect(bus.master);
     }
     this.sources = new Set();
     const data = c.createBuffer(1, c.sampleRate * 6, c.sampleRate);
     const samples = data.getChannelData(0);
     for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
     this.noise = data;
-    for (const [key, freq, vol] of [
-      ["rain", 3900, 0.15],
-      ["wind", 290, 0.45],
-      ["cafe", 800, 0.25],
+    // Keep the noise floor below the keys. Slowly vary level without sweeping pitch.
+    for (const [key, low, high, level, rate] of [
+      ["rain", 450, 2800, 0.035, 0.08],
+      ["wind", 105, 480, 0.074, 0.115],
+      ["cafe", 280, 1250, 0.043, 0.055],
     ]) {
-      const source = c.createBufferSource(),
-        filter = c.createBiquadFilter(),
-        gain = c.createGain();
+      const source = c.createBufferSource();
       source.buffer = data;
       source.loop = true;
-      filter.type = "bandpass";
-      filter.frequency.value = freq;
-      gain.gain.value = vol;
-      source.connect(filter).connect(gain).connect(bus[key]);
+      const hp = c.createBiquadFilter(), lp = c.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = low;
+      lp.type = "lowpass";
+      lp.frequency.value = high;
+      hp.Q.value = lp.Q.value = -3;
+      const gain = c.createGain();
+      gain.gain.value = 0;
+      gain.gain.setTargetAtTime(level, c.currentTime, 0.15);
+      source.connect(hp).connect(lp).connect(gain).connect(bus[key]);
       source.start(0, Math.random() * 4);
       this.sources.add(source);
-      const lfo = c.createOscillator(),
-        depth = c.createGain();
-      lfo.frequency.value = key === "wind" ? 0.13 : key === "rain" ? 0.28 : 2.1;
-      depth.gain.value = freq * 0.38;
-      lfo.connect(depth).connect(filter.frequency);
+      const lfo = c.createOscillator(), depth = c.createGain();
+      lfo.frequency.value = rate;
+      depth.gain.value = level * (key === "wind" ? 0.22 : 0.08);
+      lfo.connect(depth).connect(gain.gain);
       lfo.start();
       this.sources.add(lfo);
     }
+    let notes;
     let next = c.currentTime + 0.06,
       step = 0;
     const schedule = () => {
@@ -77,8 +89,8 @@ export class Player {
       while (next < c.currentTime + 0.14) {
         const cfg = this.config,
           beat = 60 / cfg.bpm;
-        const notes = chords[cfg.chords[Math.floor(step / 8)]],
-          i = step % 8;
+        const i = step % 8;
+        if (i === 0) notes = chords[cfg.chords[step / 8]];
         const t = next + (i % 2 ? 0.065 * beat : 0);
         const play = (...args) => this.note(t, ...args);
         if (i === 0 || i === 5)
@@ -102,7 +114,7 @@ export class Player {
               "noise",
             );
         }
-        if (i === 6) play("cafe", 1160, 0.13, 0.025);
+        if (i === 6) play("cafe", 1160, 0.13, 0.009);
         step = (step + 1) % 32;
         next += beat / 2;
       }
