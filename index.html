@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Focus Atelier｜我的讀書空間</title>
+  <link rel="stylesheet" href="./style.css" />
+  <header>
+    <strong><i>✦</i> Focus Atelier</strong
+    ><button id="save">♡　收藏設定</button>
+  </header>
+  <main>
+    <section>
+      <div id="art"></div>
+      <div class="play">
+        <button id="play" aria-label="開始播放">▶</button>
+        <div><b id="title"></b><small id="notes"></small></div>
+        <label
+          >主音量<input id="master" type="range" min="0" max="100"
+        /></label>
+      </div>
+      <div id="progression" role="group" aria-label="四小節和弦"></div>
+    </section>
+    <section class="timer">
+      <div class="row">
+        <h2>專注計時</h2>
+        <button id="mode">切換休息</button>
+      </div>
+      <div id="clock">25:00</div>
+      <div class="buttons">
+        <button class="gold" id="start">開始專注</button
+        ><button id="reset">重設</button>
+      </div>
+      <hr />
+      <div class="row">
+        <h2>聲音混合</h2>
+        <small id="state">待播放</small>
+      </div>
+      <div id="mix"></div>
+      <button id="solo" aria-pressed="false">純音樂 · 關</button>
+      <small>開啟後暫停雨、風與杯聲，保留混音設定。</small>
+    </section>
+    <section class="prompt">
+      <div class="row">
+        <h2>今天想在哪裡讀書？</h2>
+        <select aria-label="生成模式" id="engine">
+          <option value="demo">本機規則 · Demo</option>
+          <option value="ai">Groq AI</option>
+        </select>
+      </div>
+      <div class="buttons" id="presets">
+        <button>深度專注</button><button>放鬆閱讀</button
+        ><button>夜間學習</button>
+      </div>
+      <form>
+        <textarea
+          aria-label="描述讀書需求"
+          maxlength="500"
+          placeholder="試試「下雨的窗邊，黑貓陪我讀書，鋼琴為主」"
+        ></textarea>
+        <div class="row">
+          <small id="message" role="status"></small>
+          <div class="buttons">
+            <button id="update" type="button">局部調整</button
+            ><button class="gold">生成空間</button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </main>
+  <script type="module" src="./app.js"></script>
+</html>
