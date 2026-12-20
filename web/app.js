@@ -1,6 +1,12 @@
 import { Player, tracks, chords } from "./audio.js";
 import { scene } from "./scene.js";
 const $ = (id) => document.getElementById(id);
+const pages = location.hostname.endsWith(".github.io");
+if (pages) {
+  $("engine").replaceWith(Object.assign(document.createElement("small"), {
+    textContent: "本機規則 · Demo",
+  }));
+}
 const player = new Player(),
   input = document.querySelector("textarea");
 let room,
@@ -83,26 +89,33 @@ async function request(update, text) {
   if (busy) return;
   if (!text.trim()) return say("請先輸入需求或選擇情境。");
   busy = true;
-  const ai = $("engine").value === "ai";
+  const ai = !pages && $("engine").value === "ai";
   say(ai ? "Groq 生成中…" : "本機處理中…");
   const controls = document.querySelectorAll(
     ".prompt button,select,input,textarea",
   );
   controls.forEach((c) => (c.disabled = true));
   try {
-    const res = await fetch("/api/" + (update ? "update" : "generate"), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, ai, current: update ? room : undefined }),
-      signal: AbortSignal.timeout(24000),
-    });
-    const result = await res.json();
-    if (!res.ok)
-      return say(
-        typeof result.detail === "string"
-          ? result.detail
-          : "請檢查需求後重試。",
-      );
+    let result;
+    if (pages) {
+      const { demo } = await import("./demo.js");
+      result = demo(text, update ? room : undefined);
+      if (result.detail) return say(result.detail);
+    } else {
+      const res = await fetch("/api/" + (update ? "update" : "generate"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, ai, current: update ? room : undefined }),
+        signal: AbortSignal.timeout(24000),
+      });
+      result = await res.json();
+      if (!res.ok)
+        return say(
+          typeof result.detail === "string"
+            ? result.detail
+            : "請檢查需求後重試。",
+        );
+    }
     const restart =
       playing &&
       (!update ||

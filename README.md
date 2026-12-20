@@ -1,5 +1,9 @@
 # Focus Atelier｜個人化讀書空間
 
+[開啟 Focus Atelier 線上體驗](https://yunnn1215.github.io/focus-atelier/)
+
+GitHub Pages 版使用瀏覽器內的關鍵字規則，支援音樂播放、混音、調整和弦與計時。需要 Groq 時可依下方步驟啟動 Python 版。
+
 在窗邊讀書，用文字選擇陪伴角色、和弦循環和環境聲。隨時調整某一個聲部，保留其他設定。介面提供本機規則 Demo 及選配的 Groq AI。
 
 ## 五分鐘開始
