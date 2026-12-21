@@ -147,14 +147,6 @@ for (const button of $("presets").children)
     input.value = button.textContent;
     request(false, input.value);
   };
-$("save").onclick = () => {
-  try {
-    localStorage.setItem("atelier1", JSON.stringify(room));
-    say("已收藏，下次開啟自動載入。");
-  } catch {
-    say("瀏覽器不允許儲存。");
-  }
-};
 let rest = false,
   seconds = 1500,
   deadline = 0;
@@ -193,25 +185,4 @@ $("start").onclick = () => {
   tick();
 };
 setInterval(tick, 250);
-try {
-  const saved = JSON.parse(localStorage.getItem("atelier1"));
-  if (
-    saved &&
-    saved.chords.length === 4 &&
-    saved.chords.every((c) => Object.hasOwn(chords, c)) &&
-    saved.bpm >= 55 &&
-    saved.bpm <= 110 &&
-    [...tracks, "master", "density"].every(
-      (k) => Number.isFinite(saved[k]) && saved[k] >= 0 && saved[k] <= 1,
-    ) &&
-    ["black", "cream", "brown"].includes(saved.color) &&
-    ["night", "rain", "sun"].includes(saved.scene)
-  ) {
-    room = saved;
-    render();
-    say("已載入收藏設定。");
-  }
-} catch {
-  room = null;
-}
-if (!room) await request(false, "深度專注");
+await request(false, "深度專注");
